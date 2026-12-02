@@ -8,10 +8,10 @@
     <version>4.0.10</version>
     <relativePath/>
   </parent>
-  <groupId>com.example</groupId>
-  <artifactId>rest-service-complete</artifactId>
+  <groupId>com.highload</groupId>
+  <artifactId>rest-service</artifactId>
   <version>0.0.1-SNAPSHOT</version>
-  <name>rest-service-complete</name>
+  <name>rest-service</name>
   <description>Hello project</description>
   <properties>
     <java.version>27</java.version>
@@ -35,7 +35,7 @@
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-maven-plugin</artifactId>
         <configuration>
-          <mainClass>com.example.restservice.RestServiceApplication</mainClass>
+          <mainClass>com.highload.restservice.RestServiceApplication</mainClass>
         </configuration>
       </plugin>
       <plugin>
