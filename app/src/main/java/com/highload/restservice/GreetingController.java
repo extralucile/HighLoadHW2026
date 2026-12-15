@@ -11,6 +11,6 @@ public class GreetingController {
   @GetMapping("/api/v1/hello")
   public String greeting() {
     log.info("Hello controller executed");
-    return "hello";
+    return "Hello, user!";
   }
 }
