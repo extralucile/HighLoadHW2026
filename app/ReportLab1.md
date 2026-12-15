@@ -295,13 +295,16 @@ IMAGE          CREATED          CREATED BY                                      
 ```
 
 14) Check user
+
 `docker run -d \
   --name hello-container-v4 \
   --stop-timeout 30 \
   -p 8080:8080 \
   hello-app:v4`
 
+
 `docker exec hello-container-v4 whoami`
+
 
 ```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % docker exec hello-container-v4 whoami
@@ -691,4 +694,24 @@ a8f358f2923c   hello-app:v6   "java -jar app.jar"      8 minutes ago    Up 8 min
 {"groups":["liveness","readiness"],"status":"UP"}
 ```
 
-22) 
+22) Create compose.yaml for docker compose
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker compose up -d
+[+] Running 2/2
+ ✔ Container db                  Healthy                                                                                                                                                                            6.0s 
+ ✔ Container hello-container-v6  Started   
+ 
+```
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro app % curl http://localhost:8080/api/v1/hello
+Hello, user!%       
+
+(base) marinakrylova@Marinas-MacBook-Pro app % curl http://localhost:8080/api/v1/db
+labdb%   
+
+(base) marinakrylova@Marinas-MacBook-Pro app % curl http://localhost:8080/actuator/health
+{"groups":["liveness","readiness"],"status":"UP"}%    
+```
