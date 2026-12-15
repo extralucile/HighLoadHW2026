@@ -5,7 +5,7 @@ For this lab:
 
 Result: 
 
-```
+```aiignore
    (base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v1 .
    [+] Building 52.7s (9/9) FINISHED                                                                                                                                                                   docker:desktop-linux
    => [internal] load build definition from Dockerfile                                                                                                                                                                0.0s
@@ -38,7 +38,7 @@ Result:
 
 Result:
 
-```
+```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app:v1
 REPOSITORY   TAG       IMAGE ID       CREATED         SIZE
 hello-app    v1        d25cb1cfff36   2 minutes ago   846MB
@@ -47,7 +47,7 @@ hello-app    v1        d25cb1cfff36   2 minutes ago   846MB
 - `docker run -d --name hello-container -p 8080:8080 hello-app:v1`
 
 Result:
-```
+```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % docker run -d --name hello-container -p 8080:8080 hello-app:v1
 16c4699726aa113c44630c27a9e9d22c79c0fd03b913a436b694d3839ab99758
 ```
@@ -62,7 +62,7 @@ Result:
 
 Result:
 
-```
+```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % docker exec hello-container whoami
 root
 ```
@@ -71,7 +71,7 @@ root
 
 8) `mvn clean packge` and `time docker build -t hello-app:v2 .` again
 
-```
+```aiignore
 
 (base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v2 .
 [+] Building 2.6s (9/9) FINISHED                                                                                                                                                                    docker:desktop-linux
@@ -101,7 +101,7 @@ docker build -t hello-app:v2 .  0.26s user 0.36s system 17% cpu 3.483 total
 
 9) Check the size
 
-```
+```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app
 REPOSITORY   TAG       IMAGE ID       CREATED          SIZE
 hello-app    v2        e6a9ffd840f2   15 minutes ago   846MB
@@ -114,7 +114,7 @@ hello-app    v1        d25cb1cfff36   15 minutes ago   846MB
 `GET http://localhost:8080/api/v1/hello`
 `time docker stop hello-container-v2`
 
-```
+```aiignore
 (base) marinakrylova@Marinas-MacBook-Pro app % time docker stop hello-container-v2
 hello-container-v2
 docker stop hello-container-v2  0.02s user 0.02s system 14% cpu 0.273 total
@@ -123,7 +123,7 @@ docker stop hello-container-v2  0.02s user 0.02s system 14% cpu 0.273 total
 11) Add .dockerignore file
 12) Build again `time docker build -t hello-app:v3 .`
 
-```
+```aiignore
 
 (base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v3 .                              
 [+] Building 2.6s (9/9) FINISHED                                                                                                                                                                    docker:desktop-linux
@@ -153,7 +153,7 @@ docker build -t hello-app:v3 .  0.26s user 0.33s system 7% cpu 7.311 total
 
 13) Check size again
 
-```
+```aiignore
 
 (base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app
 REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
@@ -166,4 +166,154 @@ hello-app    v3        4d8abd3561c7   2 hours ago   846MB
 The sizes are the same because in my Dockerfile I only copy the app jar. 
 It would be different if I used `COPY . .`.
 
-14) 
+14) Copied Dockerfile into Dockerfile.simple. Added layers, USER and STOPSIGNAL into Dockerfile.
+Rebuilt `time docker build --progress=plain -t hello-app:v4 .`
+
+Result:
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % time docker build --progress=plain -t hello-app:v4 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 724B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/amazoncorretto:27-al2023-headless
+#2 ...
+
+#3 [auth] library/maven:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [auth] library/amazoncorretto:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/maven:3-amazoncorretto-27
+#5 DONE 4.3s
+
+#2 [internal] load metadata for docker.io/library/amazoncorretto:27-al2023-headless
+#2 DONE 4.6s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 137B done
+#6 DONE 0.0s
+
+#7 [internal] load build context
+#7 transferring context: 3.64kB done
+#7 DONE 0.0s
+
+#8 [builder 1/6] FROM docker.io/library/maven:3-amazoncorretto-27@sha256:0846eaf3051d49b641a91bd6c957982b2676f6e4de6efd10dfdb747be6259964
+#8 resolve docker.io/library/maven:3-amazoncorretto-27@sha256:0846eaf3051d49b641a91bd6c957982b2676f6e4de6efd10dfdb747be6259964 0.0s done
+#8 DONE 0.1s
+
+#9 [runtime 1/4] FROM docker.io/library/amazoncorretto:27-al2023-headless@sha256:73459f9010a6158cc2c0b210bd9d046bd70fefd663156f55791566b4268a6d94
+#9 resolve docker.io/library/amazoncorretto:27-al2023-headless@sha256:73459f9010a6158cc2c0b210bd9d046bd70fefd663156f55791566b4268a6d94 0.0s done
+#9 sha256:8f5ca1006523529f974200c4526cefb46844410a4a64f8eb02f2fe8afe547ba0 0B / 105.24MB 0.2s
+#9 sha256:8f5ca1006523529f974200c4526cefb46844410a4a64f8eb02f2fe8afe547ba0 1.05MB / 105.24MB 5.3s
+#9 ...
+...
+the log is too long, I'm cutting it
+...
+
+#16 4.404 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ rest-service ---
+#16 4.412 [INFO] No sources to compile
+#16 4.412 [INFO] 
+#16 4.412 [INFO] --- surefire:3.5.6:test (default-test) @ rest-service ---
+#16 4.551 [INFO] No tests to run.
+#16 4.557 [INFO] 
+#16 4.557 [INFO] --- jar:3.4.2:jar (default-jar) @ rest-service ---
+#16 4.834 [INFO] Building jar: /build/target/rest-service-0.0.1-SNAPSHOT.jar
+#16 4.882 [INFO] 
+#16 4.882 [INFO] --- spring-boot:4.0.10:repackage (repackage) @ rest-service ---
+#16 5.293 [INFO] Replacing main artifact /build/target/rest-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#16 5.293 [INFO] The original artifact has been renamed to /build/target/rest-service-0.0.1-SNAPSHOT.jar.original
+#16 5.293 [INFO] ------------------------------------------------------------------------
+#16 5.293 [INFO] BUILD SUCCESS
+#16 5.293 [INFO] ------------------------------------------------------------------------
+#16 5.294 [INFO] Total time:  3.186 s
+#16 5.294 [INFO] Finished at: 2026-12-15T13:57:10Z
+#16 5.294 [INFO] ------------------------------------------------------------------------
+#16 DONE 5.4s
+
+#17 [runtime 4/4] COPY --from=builder --chown=user:user /build/target/*.jar app.jar
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.8s done
+#18 exporting manifest sha256:8bfaf5929c0fe9c7242f5ee0e6d68ad702b552a4619f6e991078c28de02bef22 done
+#18 exporting config sha256:6b6f0874244ec6c1f560bb202293e29ccaa1ab603804422b4db9d9537ffcc041 done
+#18 exporting attestation manifest sha256:3e137ce6c41b7f2b2375e4b2d7f817cfc8c830bd7b08119d8abf9eaf6239cac3 0.0s done
+#18 exporting manifest list sha256:1fb7acf347a8af62da1036c619830aaa85b3184d243f706dabc417e44dca194c done
+#18 naming to docker.io/library/hello-app:v4 done
+#18 unpacking to docker.io/library/hello-app:v4
+#18 unpacking to docker.io/library/hello-app:v4 0.3s done
+#18 DONE 1.2s
+docker build --progress=plain -t hello-app:v4 .  3.04s user 2.87s system 0% cpu 17:49.47 total
+
+```
+
+This took this long because now the build is inside Docker, it downloads all the dependencies and compiles the code.
+
+
+Check size: `docker images hello-app`
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app
+REPOSITORY   TAG       IMAGE ID       CREATED         SIZE
+hello-app    v4        1fb7acf347a8   3 minutes ago   682MB
+hello-app    v2        e6a9ffd840f2   3 hours ago     846MB
+hello-app    v3        4d8abd3561c7   3 hours ago     846MB
+hello-app    v1        d25cb1cfff36   3 hours ago     846MB
+
+```
+
+Check layers `docker history hello-app:v4`
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker history hello-app:v4
+IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
+1fb7acf347a8   4 minutes ago    ENTRYPOINT ["java" "-jar" "app.jar"]            0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    STOPSIGNAL SIGTERM                              0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    HEALTHCHECK &{["CMD-SHELL" "curl -fsS http:/…   0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    EXPOSE [8080/tcp]                               0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    USER user                                       0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    COPY --chown=user:user /build/target/*.jar a…   24.1MB    buildkit.dockerfile.v0
+<missing>      13 minutes ago   WORKDIR /app                                    8.19kB    buildkit.dockerfile.v0
+<missing>      13 minutes ago   RUN /bin/sh -c dnf install -y shadow-utils c…   11.1MB    buildkit.dockerfile.v0
+<missing>      3 days ago       ENV JAVA_HOME=/usr/lib/jvm/java-27-amazon-co…   0B        buildkit.dockerfile.v0
+<missing>      3 days ago       ENV LANG=C.UTF-8                                0B        buildkit.dockerfile.v0
+<missing>      3 days ago       RUN |3 version=27.0.1.1.4-1 resource_version…   294MB     buildkit.dockerfile.v0
+<missing>      3 days ago       ARG package_version=1                           0B        buildkit.dockerfile.v0
+<missing>      3 days ago       ARG resource_version=27.0.1.1.4                 0B        buildkit.dockerfile.v0
+<missing>      3 days ago       ARG version=27.0.1.1.4-1                        0B        buildkit.dockerfile.v0
+<missing>      3 days ago       CMD ["/bin/bash"]                               0B        buildkit.dockerfile.v0
+<missing>      3 days ago       COPY /rootfs/ / # buildkit                      167MB     buildkit.dockerfile.v0
+```
+
+14) Check user
+`docker run -d \
+  --name hello-container-v4 \
+  --stop-timeout 30 \
+  -p 8080:8080 \
+  hello-app:v4`
+
+`docker exec hello-container-v4 whoami`
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro app % docker exec hello-container-v4 whoami
+user
+```
+
+Check health:
+
+```aiignore
+GET http://localhost:8080/actuator/health
+{
+  "status" : "UP",
+  "groups" : ["liveness", "readiness"]
+}
+```
