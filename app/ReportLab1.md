@@ -66,3 +66,104 @@ Result:
 (base) marinakrylova@Marinas-MacBook-Pro app % docker exec hello-container whoami
 root
 ```
+
+7) Changed the code https://github.com/extralucile/HighLoadHW2026/commit/538fb60b145e253941e14518eca63c87a8a29998
+
+8) `mvn clean packge` and `time docker build -t hello-app:v2 .` again
+
+```
+
+(base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v2 .
+[+] Building 2.6s (9/9) FINISHED                                                                                                                                                                    docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                                                                                                                                0.0s
+ => => transferring dockerfile: 157B                                                                                                                                                                                0.0s 
+ => [internal] load metadata for docker.io/library/amazoncorretto:27-jdk                                                                                                                                            2.4s 
+ => [auth] library/amazoncorretto:pull token for registry-1.docker.io                                                                                                                                               0.0s
+ => [internal] load .dockerignore                                                                                                                                                                                   0.0s
+ => => transferring context: 2B                                                                                                                                                                                     0.0s 
+ => [1/3] FROM docker.io/library/amazoncorretto:27-jdk@sha256:56c711cbbb21c8a8bacce96b406bbafb4c8ecabcfa77199166f19c1f83f0cb89                                                                                      0.0s 
+ => => resolve docker.io/library/amazoncorretto:27-jdk@sha256:56c711cbbb21c8a8bacce96b406bbafb4c8ecabcfa77199166f19c1f83f0cb89                                                                                      0.0s 
+ => [internal] load build context                                                                                                                                                                                   0.0s 
+ => => transferring context: 88B                                                                                                                                                                                    0.0s 
+ => CACHED [2/3] WORKDIR /app                                                                                                                                                                                       0.0s 
+ => CACHED [3/3] COPY target/*.jar app.jar                                                                                                                                                                          0.0s
+ => exporting to image                                                                                                                                                                                              0.1s 
+ => => exporting layers                                                                                                                                                                                             0.0s 
+ => => exporting manifest sha256:13c16d6b2ea2ba86a85efe880ceb9abbb3b7dbcad2519c4ad5a7f854153d59bf                                                                                                                   0.0s 
+ => => exporting config sha256:a019e370f1c97002baac698b6f38442280793e023c1b41734e5942136c04bb2b                                                                                                                     0.0s 
+ => => exporting attestation manifest sha256:bf86b13196d8a721960cc62412483407ddda342abd797ae8cdcb44a9245e332f                                                                                                       0.0s 
+ => => exporting manifest list sha256:e6a9ffd840f2861f4f5a64467ef7e007d9e99b421885cc51d4073fc54787eccc                                                                                                              0.0s 
+ => => naming to docker.io/library/hello-app:v2                                                                                                                                                                     0.0s
+ => => unpacking to docker.io/library/hello-app:v2                                                                                                                                                                  0.0s 
+docker build -t hello-app:v2 .  0.26s user 0.36s system 17% cpu 3.483 total  
+
+```
+
+9) Check the size
+
+```
+(base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app
+REPOSITORY   TAG       IMAGE ID       CREATED          SIZE
+hello-app    v2        e6a9ffd840f2   15 minutes ago   846MB
+hello-app    v1        d25cb1cfff36   15 minutes ago   846MB
+```
+
+10) Check the time of stopping
+
+`docker run -d --name hello-container-v2 -p 8080:8080 hello-app:v2`
+`GET http://localhost:8080/api/v1/hello`
+`time docker stop hello-container-v2`
+
+```
+(base) marinakrylova@Marinas-MacBook-Pro app % time docker stop hello-container-v2
+hello-container-v2
+docker stop hello-container-v2  0.02s user 0.02s system 14% cpu 0.273 total
+```
+
+11) Add .dockerignore file
+12) Build again `time docker build -t hello-app:v3 .`
+
+```
+
+(base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v3 .                              
+[+] Building 2.6s (9/9) FINISHED                                                                                                                                                                    docker:desktop-linux
+ => [internal] load build definition from Dockerfile                                                                                                                                                                0.0s
+ => => transferring dockerfile: 157B                                                                                                                                                                                0.0s
+ => [internal] load metadata for docker.io/library/amazoncorretto:27-jdk                                                                                                                                            2.4s
+ => [auth] library/amazoncorretto:pull token for registry-1.docker.io                                                                                                                                               0.0s
+ => [internal] load .dockerignore                                                                                                                                                                                   0.0s
+ => => transferring context: 122B                                                                                                                                                                                   0.0s
+ => [internal] load build context                                                                                                                                                                                   0.0s
+ => => transferring context: 88B                                                                                                                                                                                    0.0s
+ => [1/3] FROM docker.io/library/amazoncorretto:27-jdk@sha256:56c711cbbb21c8a8bacce96b406bbafb4c8ecabcfa77199166f19c1f83f0cb89                                                                                      0.0s
+ => => resolve docker.io/library/amazoncorretto:27-jdk@sha256:56c711cbbb21c8a8bacce96b406bbafb4c8ecabcfa77199166f19c1f83f0cb89                                                                                      0.0s
+ => CACHED [2/3] WORKDIR /app                                                                                                                                                                                       0.0s
+ => CACHED [3/3] COPY target/*.jar app.jar                                                                                                                                                                          0.0s
+ => exporting to image                                                                                                                                                                                              0.1s
+ => => exporting layers                                                                                                                                                                                             0.0s 
+ => => exporting manifest sha256:13c16d6b2ea2ba86a85efe880ceb9abbb3b7dbcad2519c4ad5a7f854153d59bf                                                                                                                   0.0s 
+ => => exporting config sha256:a019e370f1c97002baac698b6f38442280793e023c1b41734e5942136c04bb2b                                                                                                                     0.0s 
+ => => exporting attestation manifest sha256:a78f23df2cba0503b15192f8c337475cf5e5596a69951e89defd06d90f2ee1f3                                                                                                       0.0s 
+ => => exporting manifest list sha256:4d8abd3561c7bb88b2eb3acbc053349ad676c18d8c52f95037f092aad157798d                                                                                                              0.0s 
+ => => naming to docker.io/library/hello-app:v3                                                                                                                                                                     0.0s 
+ => => unpacking to docker.io/library/hello-app:v3                                                                                                                                                                  0.0s 
+docker build -t hello-app:v3 .  0.26s user 0.33s system 7% cpu 7.311 total  
+
+```
+
+13) Check size again
+
+```
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app
+REPOSITORY   TAG       IMAGE ID       CREATED       SIZE
+hello-app    v1        d25cb1cfff36   2 hours ago   846MB
+hello-app    v2        e6a9ffd840f2   2 hours ago   846MB
+hello-app    v3        4d8abd3561c7   2 hours ago   846MB
+
+```
+
+The sizes are the same because in my Dockerfile I only copy the app jar. 
+It would be different if I used `COPY . .`.
+
+14) 

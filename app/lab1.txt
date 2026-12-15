@@ -1,0 +1,30 @@
+lab 01
+
+1. implement a service on your favourite programming language with REST endpoint that will reply "hello"
+(I recommend GET /api/v1/hello, but it's up 2 you)
+2. make simple dockerfile
+3. build docker image
+4. check it's size, time of building, user in image
+4.1. change your code, build again
+4.2. check it's size, time of building
+5. stop image, check timing of stopping image
+6. add .dockerignore file, add what you don't want to see in docker image
+7. build again with .dockerignore, check again time of building and size
+8. create multistaging layered dockerfile (with user 'user' instead of root, healthcheck option and SIGTERM handler)
+9. build docker image, check it's size, time of building, user in image
+9.1. change your code, build again
+9.2. check it's size, time of building
+10. make comparison of all builds
+
+11. make docker network
+12. add to your service any database usage (I use postgres)
+13. start app image and database image connected to your docker network
+14. check that everything is working, app status should be "healthy"
+15. turn off db image, check that your app status became unhealthy
+16. turn on db again, check healthy status of your app
+17. make a docker compose file with your images
+18. execute it, watch that everyting is started
+19. write a report about all you've done in google docker
+20. open it for comments
+!!! 21. send a link to davladimirov@itmo.ru with email theme based on template "HAHL2026_<Name Surname>_LAB01" !!!
+!!! Emails with themes that are not based on this template will be ignored !!!

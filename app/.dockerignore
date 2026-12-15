@@ -1,0 +1,10 @@
+src/
+pom.xml
+img.png
+lab1.txt
+ReportLab1.md
+.git
+.gitignore
+.idea/
+*.iml
+.DS_Store
