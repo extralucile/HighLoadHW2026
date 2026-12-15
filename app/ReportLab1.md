@@ -38,19 +38,19 @@ Result:
 
 Result:
 
-`
+```
 (base) marinakrylova@Marinas-MacBook-Pro app % docker images hello-app:v1
 REPOSITORY   TAG       IMAGE ID       CREATED         SIZE
 hello-app    v1        d25cb1cfff36   2 minutes ago   846MB
-`
+```
 5) Checked that it works
 - `docker run -d --name hello-container -p 8080:8080 hello-app:v1`
 
 Result:
-`
+```
 (base) marinakrylova@Marinas-MacBook-Pro app % docker run -d --name hello-container -p 8080:8080 hello-app:v1
 16c4699726aa113c44630c27a9e9d22c79c0fd03b913a436b694d3839ab99758
-`
+```
 
 
 - `GET http://localhost:8080/api/v1/hello`
@@ -62,7 +62,7 @@ Result:
 
 Result:
 
-`
+```
 (base) marinakrylova@Marinas-MacBook-Pro app % docker exec hello-container whoami
 root
-`
+```
