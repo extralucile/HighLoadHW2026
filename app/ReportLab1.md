@@ -317,3 +317,142 @@ GET http://localhost:8080/actuator/health
   "groups" : ["liveness", "readiness"]
 }
 ```
+
+15) Change code https://github.com/extralucile/HighLoadHW2026/commit/eadf379d467956c89a14d4c905893e5826091ae0
+
+Build and check
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % time docker build --progress=plain -t hello-app:v5 .
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 724B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/maven:3-amazoncorretto-27
+#2 ...
+
+#3 [auth] library/amazoncorretto:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [auth] library/maven:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#5 [internal] load metadata for docker.io/library/amazoncorretto:27-al2023-headless
+#5 ...
+
+#2 [internal] load metadata for docker.io/library/maven:3-amazoncorretto-27
+#2 DONE 4.6s
+
+#5 [internal] load metadata for docker.io/library/amazoncorretto:27-al2023-headless
+#5 DONE 4.6s
+
+#6 [internal] load .dockerignore
+#6 transferring context: 137B done
+#6 DONE 0.0s
+
+#7 [builder 1/6] FROM docker.io/library/maven:3-amazoncorretto-27@sha256:0846eaf3051d49b641a91bd6c957982b2676f6e4de6efd10dfdb747be6259964
+#7 resolve docker.io/library/maven:3-amazoncorretto-27@sha256:0846eaf3051d49b641a91bd6c957982b2676f6e4de6efd10dfdb747be6259964 0.0s done
+#7 DONE 0.0s
+
+#8 [runtime 1/4] FROM docker.io/library/amazoncorretto:27-al2023-headless@sha256:73459f9010a6158cc2c0b210bd9d046bd70fefd663156f55791566b4268a6d94
+#8 resolve docker.io/library/amazoncorretto:27-al2023-headless@sha256:73459f9010a6158cc2c0b210bd9d046bd70fefd663156f55791566b4268a6d94 0.0s done
+#8 DONE 0.0s
+
+#9 [internal] load build context
+#9 transferring context: 959B done
+#9 DONE 0.0s
+
+#10 [builder 2/6] WORKDIR /build
+#10 CACHED
+
+#11 [builder 3/6] COPY pom.xml .
+#11 CACHED
+
+#12 [builder 4/6] RUN mvn -B dependency:go-offline
+#12 CACHED
+
+#13 [builder 5/6] COPY src ./src
+#13 DONE 0.0s
+
+#14 [builder 6/6] RUN mvn -B clean package
+#14 1.548 [INFO] Scanning for projects...
+#14 1.718 [INFO] Loaded 24897 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+#14 2.019 [INFO] 
+#14 2.019 [INFO] ---------------------< com.highload:rest-service >----------------------
+#14 2.019 [INFO] Building rest-service 0.0.1-SNAPSHOT
+#14 2.019 [INFO]   from pom.xml
+#14 2.019 [INFO] --------------------------------[ jar ]---------------------------------
+#14 2.356 [INFO] 
+#14 2.356 [INFO] --- clean:3.5.0:clean (default-clean) @ rest-service ---
+#14 2.431 [INFO] 
+#14 2.431 [INFO] --- resources:3.3.1:resources (default-resources) @ rest-service ---
+#14 2.515 [INFO] skip non existing resourceDirectory /build/src/main/resources
+#14 2.515 [INFO] skip non existing resourceDirectory /build/src/main/resources
+#14 2.516 [INFO] 
+#14 2.516 [INFO] --- compiler:3.14.1:compile (default-compile) @ rest-service ---
+#14 2.658 [INFO] Recompiling the module because of changed source code.
+#14 2.668 [INFO] Compiling 3 source files with javac [debug parameters release 27] to target/classes
+#14 3.309 WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+#14 3.309 WARNING: sun.misc.Unsafe::objectFieldOffset has been called by lombok.permit.Permit
+#14 3.309 WARNING: Please consider reporting this to the maintainers of class lombok.permit.Permit
+#14 3.309 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+#14 3.734 [INFO] 
+#14 3.735 [INFO] --- resources:3.3.1:testResources (default-testResources) @ rest-service ---
+#14 3.749 [INFO] skip non existing resourceDirectory /build/src/test/resources
+#14 3.749 [INFO] 
+#14 3.749 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ rest-service ---
+#14 3.762 [INFO] No sources to compile
+#14 3.762 [INFO] 
+#14 3.762 [INFO] --- surefire:3.5.6:test (default-test) @ rest-service ---
+#14 3.961 [INFO] No tests to run.
+#14 3.974 [INFO] 
+#14 3.974 [INFO] --- jar:3.4.2:jar (default-jar) @ rest-service ---
+#14 4.309 [INFO] Building jar: /build/target/rest-service-0.0.1-SNAPSHOT.jar
+#14 4.355 [INFO] 
+#14 4.355 [INFO] --- spring-boot:4.0.10:repackage (repackage) @ rest-service ---
+#14 4.662 [INFO] Replacing main artifact /build/target/rest-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#14 4.662 [INFO] The original artifact has been renamed to /build/target/rest-service-0.0.1-SNAPSHOT.jar.original
+#14 4.662 [INFO] ------------------------------------------------------------------------
+#14 4.663 [INFO] BUILD SUCCESS
+#14 4.663 [INFO] ------------------------------------------------------------------------
+#14 4.663 [INFO] Total time:  3.153 s
+#14 4.664 [INFO] Finished at: 2026-12-15T14:13:07Z
+#14 4.664 [INFO] ------------------------------------------------------------------------
+#14 DONE 4.7s
+
+#15 [runtime 2/4] RUN dnf install -y shadow-utils curl-minimal     && dnf clean all     && groupadd -g 10001 user     && useradd -u 10001 -g user -m user
+#15 CACHED
+
+#16 [runtime 3/4] WORKDIR /app
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=builder --chown=user:user /build/target/*.jar app.jar
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.9s done
+#18 exporting manifest sha256:b5092d61bfb14713d514cb344a54830a93eb7c05d37fef55376f6b21e7187fff done
+#18 exporting config sha256:417f481dda483d252941e4057d250b559537c50e182dd4fa0c5f6d3689c8c2c2 done
+#18 exporting attestation manifest sha256:2b768b02bcbc9fc08ccdd735cb4838a2cc4f9a15f917df2dd3013a33a1c2b727 0.0s done
+#18 exporting manifest list sha256:ec5c3840ed7473dd0b6c2f82ba1b5abc236ea20cd2c3013c030ddf3c59752c82 done
+#18 naming to docker.io/library/hello-app:v5 done
+#18 unpacking to docker.io/library/hello-app:v5
+#18 unpacking to docker.io/library/hello-app:v5 0.2s done
+#18 DONE 1.1s
+docker build --progress=plain -t hello-app:v5 .  0.29s user 0.42s system 5% cpu 11.977 total
+
+```
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro app % docker images
+REPOSITORY   TAG       IMAGE ID       CREATED              SIZE
+hello-app    v5        ec5c3840ed74   About a minute ago   682MB
+hello-app    v4        1fb7acf347a8   16 minutes ago       682MB
+hello-app    v1        d25cb1cfff36   3 hours ago          846MB
+hello-app    v2        e6a9ffd840f2   3 hours ago          846MB
+hello-app    v3        4d8abd3561c7   3 hours ago          846MB
+```
