@@ -108,10 +108,10 @@ hello-app    v2        e6a9ffd840f2   15 minutes ago   846MB
 hello-app    v1        d25cb1cfff36   15 minutes ago   846MB
 ```
 
-10) Check the time of stopping
+10) Run and stop, check the time of stopping
 
 `docker run -d --name hello-container-v2 -p 8080:8080 hello-app:v2`
-`GET http://localhost:8080/api/v1/hello`
+
 `time docker stop hello-container-v2`
 
 ```aiignore
