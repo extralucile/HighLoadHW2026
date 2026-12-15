@@ -5,7 +5,7 @@ For this lab:
 
 Result: 
 
-`
+```
    (base) marinakrylova@Marinas-MacBook-Pro app % time docker build -t hello-app:v1 .
    [+] Building 52.7s (9/9) FINISHED                                                                                                                                                                   docker:desktop-linux
    => [internal] load build definition from Dockerfile                                                                                                                                                                0.0s
@@ -33,7 +33,7 @@ Result:
    => => naming to docker.io/library/hello-app:v1                                                                                                                                                                     0.0s
    => => unpacking to docker.io/library/hello-app:v1                                                                                                                                                                  0.2s
    docker build -t hello-app:v1 .  0.65s user 0.72s system 2% cpu 53.551 total   
-`
+```
 4) Checked the size of the image `docker images hello-app:v1`
 
 Result:
