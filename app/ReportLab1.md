@@ -1,5 +1,5 @@
 For this lab:
-1) I build a Spring Boot application with an API controller
+1) I built a Spring Boot application with an API controller
 2) I launched `mvn clean package` to build a jar file
 3) I ran `time docker build -t hello-app:v1 .` to measure time.
 
@@ -278,7 +278,7 @@ Check layers `docker history hello-app:v4`
 IMAGE          CREATED          CREATED BY                                      SIZE      COMMENT
 1fb7acf347a8   4 minutes ago    ENTRYPOINT ["java" "-jar" "app.jar"]            0B        buildkit.dockerfile.v0
 <missing>      4 minutes ago    STOPSIGNAL SIGTERM                              0B        buildkit.dockerfile.v0
-<missing>      4 minutes ago    HEALTHCHECK &{["CMD-SHELL" "curl -fsS http:/…   0B        buildkit.dockerfile.v0
+<missing>      4 minutes ago    HEALTHCHECK &{\["CMD-SHELL" "curl -fsS http:/…   0B        buildkit.dockerfile.v0
 <missing>      4 minutes ago    EXPOSE [8080/tcp]                               0B        buildkit.dockerfile.v0
 <missing>      4 minutes ago    USER user                                       0B        buildkit.dockerfile.v0
 <missing>      4 minutes ago    COPY --chown=user:user /build/target/*.jar a…   24.1MB    buildkit.dockerfile.v0
@@ -456,3 +456,239 @@ hello-app    v1        d25cb1cfff36   3 hours ago          846MB
 hello-app    v2        e6a9ffd840f2   3 hours ago          846MB
 hello-app    v3        4d8abd3561c7   3 hours ago          846MB
 ```
+
+## Comparison of Docker Builds
+
+| Image | Build strategy | Image size | Build time | User | Healthcheck | Multi-stage |
+|-------|----------------|------------|------------|------|-------------|-------------|
+| v1 | Initial build | 846 MB | 53.551 s | root | No | No |
+| v2 | Rebuild after code modification | 846 MB | 3.483 s | root | No | No |
+| v3 | Build with `.dockerignore` | 846 MB | 7.311 s | root | No | No |
+| v4 | Multi-stage build | 682 MB | 1069.470 s | user | Yes | Yes |
+| v5 | Multi-stage rebuild after code modification | 682 MB | 11.977 s | user | Yes | Yes |
+
+### Performance Comparison
+
+| Metric | Result |
+|--------|--------|
+| Image size reduction (v1 -> v4) | 164 MB (19.39%) |
+| Build speedup (v1 -> v2) | 15.37x |
+| Build slowdown (v2 -> v3) | 2.10x |
+| Build slowdown (v1 -> v4) | 19.97x |
+| Build speedup (v4 -> v5) | 89.29x |
+| Build time reduction (v4 -> v5) | 98.88% |
+
+### Architectural Comparison
+
+| Feature | v1–v3 | v4–v5 |
+|---------|-------|-------|
+| Build stages | Single-stage | Multi-stage |
+| Base runtime image | `amazoncorretto:27-jdk` | `amazoncorretto:27-al2023-headless` |
+| Maven compilation | Outside Docker | Inside Docker |
+| Layer caching | Basic | Optimized |
+| Dependency caching | Outside Docker | Docker layer cache |
+| Runtime user | root | user |
+| Healthcheck | No | Yes |
+| Explicit SIGTERM configuration | No | Yes |
+| Final image size | 846 MB | 682 MB |
+
+### Notes
+
+- The v2 build reused the cached JAR layer, so the source code
+  modification may not have been included in the resulting image.
+- The build times of v1-v3 do not include external Maven compilation.
+- The initial v1 and v4 builds include downloading base images.
+- The runtime user was explicitly verified for v1 and v4.
+
+
+16) Create docker network
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker network create lab-network
+d5b596c90282291b2e35f9f386910e43a27d7b129c80534633e0da651e47bfd5
+(base) marinakrylova@Marinas-MacBook-Pro app % docker network ls
+NETWORK ID     NAME          DRIVER    SCOPE
+6f3d1dfda31a   bridge        bridge    local
+66575e5e75b4   host          host      local
+d5b596c90282   lab-network   bridge    local
+239f1380fee6   none          null      local
+(base) marinakrylova@Marinas-MacBook-Pro app % docker network inspect lab-network
+\[
+    {
+        "Name": "lab-network",
+        "Id": "d5b596c90282291b2e35f9f386910e43a27d7b129c80534633e0da651e47bfd5",
+        "Created": "2026-12-15T14:47:12.408840529Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": {},
+            "Config": \[
+                {
+                    "Subnet": "172.18.0.0/16",
+                    "Gateway": "172.18.0.1"
+                }
+            \]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Containers": {},
+        "Options": {
+            "com.docker.network.enable_ipv4": "true",
+            "com.docker.network.enable_ipv6": "false"
+        },
+        "Labels": {}
+    }
+\]
+
+```
+
+17) Build `time docker build --progress=plain -t hello-app:v6 .`
+
+```aiignore
+...
+#14 3.802 WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+#14 4.256 [INFO] 
+#14 4.256 [INFO] --- resources:3.3.1:testResources (default-testResources) @ rest-service ---
+#14 4.265 [INFO] skip non existing resourceDirectory /build/src/test/resources
+#14 4.266 [INFO] 
+#14 4.266 [INFO] --- compiler:3.14.1:testCompile (default-testCompile) @ rest-service ---
+#14 4.277 [INFO] No sources to compile
+#14 4.277 [INFO] 
+#14 4.278 [INFO] --- surefire:3.5.6:test (default-test) @ rest-service ---
+#14 4.444 [INFO] No tests to run.
+#14 4.453 [INFO] 
+#14 4.453 [INFO] --- jar:3.4.2:jar (default-jar) @ rest-service ---
+#14 4.862 [INFO] Building jar: /build/target/rest-service-0.0.1-SNAPSHOT.jar
+#14 4.916 [INFO] 
+#14 4.916 [INFO] --- spring-boot:4.0.10:repackage (repackage) @ rest-service ---
+#14 5.379 [INFO] Replacing main artifact /build/target/rest-service-0.0.1-SNAPSHOT.jar with repackaged archive, adding nested dependencies in BOOT-INF/.
+#14 5.379 [INFO] The original artifact has been renamed to /build/target/rest-service-0.0.1-SNAPSHOT.jar.original
+#14 5.380 [INFO] ------------------------------------------------------------------------
+#14 5.380 [INFO] BUILD SUCCESS
+#14 5.380 [INFO] ------------------------------------------------------------------------
+#14 5.381 [INFO] Total time:  3.700 s
+#14 5.381 [INFO] Finished at: 2026-12-15T15:07:21Z
+#14 5.381 [INFO] ------------------------------------------------------------------------
+#14 DONE 5.4s
+
+#15 [runtime 2/4] RUN dnf install -y shadow-utils curl-minimal     && dnf clean all     && groupadd -g 10001 user     && useradd -u 10001 -g user -m user
+#15 CACHED
+
+#16 [runtime 3/4] WORKDIR /app
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=builder --chown=user:user /build/target/*.jar app.jar
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.9s done
+#18 exporting manifest sha256:9e6c68576170ff86f0cc9435169235f7e87be9fb66148361fba72dabd3879341 done
+#18 exporting config sha256:ecc73346620111d084916cd6dd571583fe92dd36d84c80997ab50a88626ab8e8 done
+#18 exporting attestation manifest sha256:6bc8177f6736408e2d924714128de51b9973bf2821c9a7e1d8bbfa75a1f84cbe 0.0s done
+#18 exporting manifest list sha256:43a86c86b3d260f107ac1a1b7cb97e33329fb01fc7f0f00339a5429c6039462f done
+#18 naming to docker.io/library/hello-app:v6 done
+#18 unpacking to docker.io/library/hello-app:v6
+#18 unpacking to docker.io/library/hello-app:v6 0.2s done
+#18 DONE 1.2s
+docker build --progress=plain -t hello-app:v6 .  0.62s user 0.72s system 1% cpu 1:43.00 total
+(base) marinakrylova@Marinas-MacBook-Pro app % #16 [runtime 3/4] WORKDIR /app
+#16 CACHED
+
+#17 [runtime 4/4] COPY --from=builder --chown=user:user /build/target/*.jar app.jar
+#17 DONE 0.1s
+
+#18 exporting to image
+#18 exporting layers
+#18 exporting layers 0.9s done
+#18 exporting manifest sha256:9e6c68576170ff86f0cc9435169235f7e87be9fb66148361fba72dabd3879341 done
+#18 exporting config sha256:ecc73346620111d084916cd6dd571583fe92dd36d84c80997ab50a88626ab8e8 done
+#18 exporting attestation manifest sha256:6bc8177f6736408e2d924714128de51b9973bf2821c9a7e1d8bbfa75a1f84cbe 0.0s done
+#18 exporting manifest list sha256:43a86c86b3d260f107ac1a1b7cb97e33329fb01fc7f0f00339a5429c6039462f done
+#18 naming to docker.io/library/hello-app:v6 done
+#18 unpacking to docker.io/library/hello-app:v6
+#18 unpacking to docker.io/library/hello-app:v6 0.2s done
+#18 DONE 1.2s
+docker build --progress=plain -t hello-app:v6 .  0.62s user 0.72s system 1% cpu 1:43.00 total
+
+```
+
+
+18) Postgres image
+
+`docker pull postgres:17`
+
+`docker run -d \
+  --name db \
+  --network lab-network \
+  -e POSTGRES_DB=labdb \
+  -e POSTGRES_USER=labuser \
+  -e POSTGRES_PASSWORD=labpassword \
+  -v lab-postgres-data:/var/lib/postgresql/data \
+  postgres:17`
+
+19) Run app v6
+
+```aiignore
+
+docker run -d \
+  --name hello-container-v6 \
+  --network lab-network \
+  --stop-timeout 30 \
+  -p 8080:8080 \
+  -e SPRING_DATASOURCE_URL=jdbc:postgresql://db:5432/labdb \
+  -e SPRING_DATASOURCE_USERNAME=labuser \
+  -e SPRING_DATASOURCE_PASSWORD=labpassword \
+  -e SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.postgresql.Driver \
+  hello-app:v6
+  
+```
+
+Container is running, healthchecks are okay
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro app % docker inspect --format='{{.State.Health.Status}}' hello-container-v6
+healthy
+```
+
+20) Stop db `docker stop db`
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro app % docker ps
+CONTAINER ID   IMAGE          COMMAND               CREATED         STATUS                     PORTS                                         NAMES
+a8f358f2923c   hello-app:v6   "java -jar app.jar"   6 minutes ago   Up 6 minutes (unhealthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp   hello-container-v6
+
+```
+
+```aiignore
+
+(base) marinakrylova@Marinas-MacBook-Pro ~ % curl http://localhost:8080/actuator/health
+{"groups":["liveness","readiness"],"status":"DOWN"}
+
+```
+
+21) Start db again `docker start db`
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro app % docker ps      
+CONTAINER ID   IMAGE          COMMAND                  CREATED          STATUS                   PORTS                                         NAMES
+a8f358f2923c   hello-app:v6   "java -jar app.jar"      8 minutes ago    Up 8 minutes (healthy)   0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp   hello-container-v6
+41212d03aa7b   postgres:17    "docker-entrypoint.s…"   26 minutes ago   Up 12 seconds            5432/tcp                                      db
+```
+
+```aiignore
+(base) marinakrylova@Marinas-MacBook-Pro ~ % curl http://localhost:8080/actuator/health
+{"groups":["liveness","readiness"],"status":"UP"}
+```
+
+22) 
