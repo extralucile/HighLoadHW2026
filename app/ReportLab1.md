@@ -495,13 +495,6 @@ hello-app    v3        4d8abd3561c7   3 hours ago          846MB
 | Explicit SIGTERM configuration | No | Yes |
 | Final image size | 846 MB | 682 MB |
 
-### Notes
-
-- The v2 build reused the cached JAR layer, so the source code
-  modification may not have been included in the resulting image.
-- The build times of v1-v3 do not include external Maven compilation.
-- The initial v1 and v4 builds include downloading base images.
-- The runtime user was explicitly verified for v1 and v4.
 
 
 16) Create docker network
