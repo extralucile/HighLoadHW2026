@@ -1,0 +1,14 @@
+lab 02
+1. use your service from lab 01
+2. add any endpoint with any response 200 OK if still not
+3. start your service into docker on your computer (type `docker ps` in command line to get all working containers)
+5. write a docker-compose.yaml file with your service, add also grafana and prometheus there
+6. add metrics generation to your service if your framework doesn't provide them from the box (you should have requests per seconds, latency and average response time in grafana, so think what exactly you should measure)
+7. set up prometheus collector to your service
+8. add prometheus as a `data source` to grafana
+9. make some requests to your service using cURL (or similar utility) to see that your metrics are fine
+10. install k6 (framework from Grafana for load testing)
+11. write simple script in JS to make some load testing on your service, check dashboards in grafana
+12. make a report in google doc, open it for comments, please provide it with information about source of a metrics (are they production-ready and you just turn them on or you create it by code), formulas of grafana dashboard, result of k6 launches and much more that you think you should provide
+!!! 13. send a link to this google doc to davladimirov@itmo.ru with email theme based on template "HAHL2026_<Name Surname>_LAB02" !!!
+!!! Emails with themes that are not based on this template will be ignored !!!
